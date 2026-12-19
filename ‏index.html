@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سحورة 18</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #120f16;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    #crumple-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2d2236 0%, #110d14 100%);
+      transition: opacity 0.55s ease, transform 0.7s ease;
+    }
+    .paper {
+      width: min(86vw, 390px);
+      height: min(72vh, 560px);
+      border-radius: 22px;
+      background:
+        repeating-linear-gradient(35deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 14px),
+        repeating-linear-gradient(-55deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 18px),
+        linear-gradient(145deg, #f8e8f0, #dfc3d2);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      animation: crumpleOpen 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes crumpleOpen {
+      0%   { transform: scale(0.32) rotate(-18deg) skew(12deg, -8deg); filter: contrast(1.6) brightness(0.75); }
+      25%  { transform: scale(0.55) rotate(14deg) skew(-14deg, 10deg); filter: contrast(1.8) brightness(0.85); }
+      50%  { transform: scale(0.42) rotate(-9deg) skew(9deg, -6deg); filter: contrast(1.5) brightness(0.92); }
+      75%  { transform: scale(0.82) rotate(4deg) skew(-3deg, 2deg); filter: contrast(1.15) brightness(0.98); }
+      100% { transform: scale(1.06) rotate(0deg) skew(0deg, 0deg); filter: contrast(1) brightness(1); opacity: 0.15; }
+    }
+    #crumple-overlay.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .music-bar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(25, 19, 32, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 214, 234, 0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .music-bar button {
+      all: unset;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3b6d3;
+      color: #1b1222;
+      font-weight: 700;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .slide {
+      position: absolute;
+      width: min(92vw, 430px);
+      height: min(82vh, 700px);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateX(48px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #1d1624;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-48px) scale(0.96);
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+    .badge-18 {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(18, 15, 22, 0.72);
+      border: 1px solid rgba(255, 214, 234, 0.45);
+      color: #ffd6ea;
+      font-weight: 800;
+      font-size: 22px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .next-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 15, 22, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .photo-2-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .photo-2 {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.62);
+    }
+    .card-note-box {
+      position: absolute;
+      inset: 22px;
+      border-radius: 20px;
+      background: rgba(20, 15, 26, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 214, 234, 0.35);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .note-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #fff7fb;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.8;
+      overflow-y: auto;
+      overflow-x: hidden;
+      word-break: break-word;
+    }
+    .note-textarea::placeholder {
+      color: rgba(255, 228, 241, 0.65);
+    }
+    .slide-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-ghost {
+      all: unset;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 13px;
+    }
+    .saved-status {
+      font-size: 12px;
+      color: #f7c6dc;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="crumple-overlay">
+    <div class="paper"></div>
+  </div>
+
+  <div class="music-bar">
+    <button id="music-btn" type="button">تشغيل الموسيقى</button>
+    <span id="music-status">جاهزة</span>
+  </div>
+
+  <main class="stage">
+    <section class="slide active" id="slide-1" aria-label="الغلاف">
+      <img class="cover-img" src="IMG_0762.jpeg" alt="غلاف 18" onclick="goToSlide(2)" />
+      <div class="badge-18">18</div>
+      <button class="next-hint" type="button" onclick="goToSlide(2)">اضغطي للانتقال للصورة الثانية</button>
+    </section>
+
+    <section class="slide" id="slide-2" aria-label="الصفحة الثانية">
+      <div class="photo-2-wrap">
+        <img class="photo-2" src="IMG_9984.jpeg" alt="الصورة الثانية" />
+        <div class="card-note-box">
+          <textarea
+            id="note-input"
+            class="note-textarea"
+            placeholder="اكتبي هنا اللي تبينه... بدون حد للحروف، والكلام يطلع وينزل داخل الكارت."
+          ></textarea>
+          <div class="slide-actions">
+            <button class="btn-ghost" type="button" onclick="goToSlide(1)">رجوع للغلاف</button>
+            <span class="saved-status" id="saved-status">يُحفظ تلقائيًا</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function goToSlide(num) {
+      const s1 = document.getElementById('slide-1');
+      const s2 = document.getElementById('slide-2');
+      if (num === 2) {
+        s1.classList.remove('active');
+        s1.classList.add('exit-left');
+        s2.classList.remove('exit-left');
+        s2.classList.add('active');
+      } else {
+        s2.classList.remove('active');
+        s2.classList.add('exit-left');
+        s1.classList.remove('exit-left');
+        s1.classList.add('active');
+      }
+    }
+
+    const noteInput = document.getElementById('note-input');
+    const savedStatus = document.getElementById('saved-status');
+    const STORAGE_KEY = 'sahoura_18_card_note_v1';
+    noteInput.value = localStorage.getItem(STORAGE_KEY) || '';
+    noteInput.addEventListener('input', () => {
+      localStorage.setItem(STORAGE_KEY, noteInput.value);
+      savedStatus.textContent = 'تم الحفظ';
+    });
+
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ['#ff85c0', '#ffd166', '#9bf6ff', '#bdb2ff', '#ffffff'];
+      pieces = [];
+      for (let i = 0; i < 90; i++) {
+        const fromRight = i % 2 === 0;
+        pieces.push({
+          x: fromRight ? canvas.width + 10 : -10,
+          y: canvas.height * (0.35 + Math.random() * 0.45),
+          vx: fromRight ? -(4 + Math.random() * 9) : (4 + Math.random() * 9),
+          vy: -(6 + Math.random() * 9),
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+      const start = performance.now();
+      function tick(now) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const elapsed = now - start;
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.26;
+          p.vx *= 0.99;
+          p.rot += p.vr;
+          if (elapsed > 1700) p.alpha = Math.max(0, p.alpha - 0.03);
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (elapsed < 2800) {
+          animId = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          cancelAnimationFrame(animId);
+        }
+      }
+      animId = requestAnimationFrame(tick);
+    }
+
+    function playPartyHorn() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.34);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } catch (_) {}
+    }
+
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    const musicStatus = document.getElementById('music-status');
+    let isPlaying = false;
+
+    musicBtn.addEventListener('click', async () => {
+      try {
+        if (!isPlaying) {
+          await bgMusic.play();
+          isPlaying = true;
+          musicBtn.textContent = 'إيقاف الموسيقى';
+          musicStatus.textContent = 'تعمل';
+        } else {
+          bgMusic.pause();
+          isPlaying = false;
+          musicBtn.textContent = 'تشغيل الموسيقى';
+          musicStatus.textContent = 'متوقفة';
+        }
+      } catch (_) {
+        musicStatus.textContent = 'تأكدي من رفع music.mp3';
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const overlay = document.getElementById('crumple-overlay');
+      setTimeout(() => {
+        playPartyHorn();
+        launchConfetti();
+      }, 1750);
+      setTimeout(() => {
+        overlay.classList.add('done');
+      }, 2150);
+    });
+  </script>
+</body>
+</html>
